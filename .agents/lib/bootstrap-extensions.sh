@@ -55,36 +55,28 @@ add_steering_run() {
     # Create steering/ directory if missing
     mkdir -p "$ROOT_DIR/steering"
 
-    # Create steering file from template if it doesn't exist
+    # A new steering file is written ready to edit: real frontmatter, no instructions to delete.
     if [ ! -f "$ROOT_DIR/$file" ]; then
-        local template="$ROOT_DIR/specs/templates/steering.md"
-        if [ -f "$template" ]; then
-            cp "$template" "$ROOT_DIR/$file"
-        else
-            # Minimal fallback template
-            cat > "$ROOT_DIR/$file" <<EOF
----
-name: ${name}
-description: "${description}"
-applies_to:
-  - ${applies_to//,/", "}
----
-
-# ${name}
-
-## Contexto
-
-<!-- TODO: describir el contexto -->
-
-## Reglas
-
-1. <!-- TODO: regla 1 -->
-
-## Anti-patrones
-
-- <!-- TODO: anti-patrón 1 -->
-EOF
-        fi
+        STEERING_NAME="$name" STEERING_DESCRIPTION="$description" STEERING_APPLIES="$applies_to" \
+            python3 - "$ROOT_DIR/specs/templates/steering.md" "$ROOT_DIR/$file" <<'PY'
+import os, sys
+template, target = sys.argv[1:3]
+fallback = ('---\nname: {name}\ndescription: "{description}"\napplies_to:\n{applies_to}\n---\n\n'
+            '# {name}\n\n{description}\n\n## Rules\n\n1. {A concrete rule an agent can follow}\n')
+try:
+    text = open(template, encoding='utf-8').read()
+except OSError:
+    text = fallback
+if '{name}' not in text or '{applies_to}' not in text:
+    text = fallback
+roles = [role.strip() for role in os.environ['STEERING_APPLIES'].split(',') if role.strip()] or ['*']
+values = {'{name}': os.environ['STEERING_NAME'],
+          '{description}': os.environ['STEERING_DESCRIPTION'].replace('"', "'"),
+          '{applies_to}': '\n'.join('  - "{}"'.format(role) for role in roles)}
+for key, value in values.items():
+    text = text.replace(key, value)
+open(target, 'w', encoding='utf-8').write(text)
+PY
         echo "Created $file"
     else
         echo "Steering file already exists: $file (reusing)"

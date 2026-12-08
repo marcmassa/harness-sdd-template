@@ -28,6 +28,34 @@ Additional checks can be declared in `.agents/agentic.json`:
 }
 ```
 
+### Stages, inputs and the pass cache
+
+`./check.sh` used to run every check on every call, so its cost grew with the project.
+Three optional members keep the cost tied to what changed:
+
+```json
+{"id": "unit-tests", "command": ["pytest", "-q", "-m", "not slow"],
+ "when": ["phase"], "paths": ["src/**", "tests/**", "pyproject.toml"], "timeout_seconds": 600}
+```
+
+| Member | Meaning |
+|---|---|
+| `when` | Stages that run the check: `edit` (after files change), `phase` (a phase of `tasks.md` is finished), `delivery` (`./check.sh`). Default `["delivery"]` |
+| `paths` | Globs of the files the result depends on. While they and the command are unchanged since the check last passed, it is reported as passed without running. `{file}` in the command runs it once per edited file |
+| `cache` | `false` for a check whose result depends on something outside `paths` (a network service, the date) |
+| `timeout_seconds` | The check fails after this long |
+
+A check without `paths` always runs, and the run says so. `./check.sh --fresh` ignores what
+passed before. Results are kept in `.harness/`, which is not committed. Heavy suites (browser,
+end to end) belong in `delivery` with narrow `paths`, or in CI.
+
+Any agent CLI runs the earlier stages the same way: `./.agents/bootstrap.sh on-edit --changed`
+after a batch of edits (it also runs the `phase` checks when a phase's tasks are all checked),
+and `./.agents/bootstrap.sh phase-checks` directly. Both are silent when all is well and
+advisory when not. Claude Code calls `on-edit` by itself through a hook in
+`.claude/settings.json`. `./.agents/bootstrap.sh suggest-checks` prints staged checks for the
+stack it finds, as a starting point to adapt.
+
 Commands are argument arrays, executed without a shell from the project root.
 Identifiers must be unique. `required` defaults to true. Do not put secrets in
 arguments or expect shell expansion. Optional means nonblocking, not hidden.

@@ -16,14 +16,14 @@ CLI is configured to do from what an agent is only asked to do.
 
 ## Matrix
 
-| | `opencode` | `claude-code` | `gemini-cli` | `cursor` | `codex` |
-|---|---|---|---|---|---|
-| Instructions | native-config | native-config | native-config | native-config | native-config |
-| Roles | native-config | native-config | instruction-only | instruction-only | instruction-only |
-| Commands | native-config | native-config | native-config | native-config | none |
-| Edit permissions | native-config | instruction-only | instruction-only | not-rendered | none |
-| Lifecycle hooks | instruction-only | instruction-only | instruction-only | instruction-only | instruction-only |
-| Skills | native-config | manual-setup | instruction-only | instruction-only | native-config |
+| | `opencode` | `claude-code` | `gemini-cli` | `cursor` | `codex` | `antigravity` |
+|---|---|---|---|---|---|---|
+| Instructions | native-config | native-config | native-config | native-config | native-config | native-config |
+| Roles | native-config | native-config | instruction-only | instruction-only | instruction-only | instruction-only |
+| Commands | native-config | native-config | native-config | native-config | none | none |
+| Edit permissions | native-config | instruction-only | instruction-only | not-rendered | none | none |
+| Lifecycle hooks | instruction-only | instruction-only | instruction-only | instruction-only | instruction-only | instruction-only |
+| Skills | native-config | manual-setup | instruction-only | instruction-only | native-config | native-config |
 
 ## `opencode`
 
@@ -52,7 +52,7 @@ Generates: `.claude/agents/<name>.md`, `.claude/commands/<name>.md`, `.claude/se
 | Roles | native-config | One `.claude/agents/<name>.md` per sub-agent, with the role card embedded. |
 | Commands | native-config | One `.claude/commands/<name>.md` per command, with the workflow embedded. |
 | Edit permissions | instruction-only | The permission map is printed in each agent file. `.claude/settings.json` only pre-allows reading framework files; its `deny` list is empty. |
-| Lifecycle hooks | instruction-only | Command bodies call `workflow-transition` and `workflow-run-hook`; no native hook is registered. |
+| Lifecycle hooks | instruction-only | Command bodies call `workflow-transition` and `workflow-run-hook`. One native `PostToolUse` hook in `.claude/settings.json` runs `on-edit` after edits and shell commands; it reports and never blocks. SDD transitions have no native hook. |
 | Skills | manual-setup | The CLI discovers skills under `.claude/skills/`; link `.agents/skills` there once. |
 
 Not supported: Blocking edits to `specs/**` or generated adapters; Per-sub-agent file permissions.
@@ -109,6 +109,23 @@ Generates: nothing.
 Not supported: Slash commands; File permissions; Any generated file.
 
 Evidence: `tests/test_capability_matrix.py::AdapterClaimTests::test_codex_generates_nothing`, `tests/test_plugin_adapters.sh`.
+
+## `antigravity`
+
+Generates: `.agents/hooks.json`.
+
+| Element | Level | How |
+|---|---|---|
+| Instructions | native-config | The IDE loads the root `AGENTS.md` as an always-on rule; it is versioned source and never generated. |
+| Roles | instruction-only | Described in `AGENTS.md` and the role cards. |
+| Commands | none | No workflow file is emitted: the workspace path could not be confirmed and workflows are giving way to skills. Ask the agent to follow `.agents/commands/<name>.md`. |
+| Edit permissions | none | No project file-permission map. |
+| Lifecycle hooks | instruction-only | Workflow bodies call the workflow commands. One `PostToolUse` hook in `.agents/hooks.json` runs `on-edit` after edits and shell commands; it reports and never blocks. |
+| Skills | native-config | The IDE discovers `.agents/skills/<name>/SKILL.md`. |
+
+Not supported: Slash commands; File permissions; Verification against a running IDE.
+
+Evidence: `tests/test_capability_matrix.py::AdapterClaimTests::test_antigravity_renders_only_the_edit_hook`.
 
 ## Controls that do not depend on the CLI
 

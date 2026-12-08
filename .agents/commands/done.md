@@ -14,6 +14,11 @@ Run the reviewer on the feature currently in `in_progress` and mark it `done` if
    - A wrong or renamed entry: `./.agents/bootstrap.sh workflow-evidence-remove --feature-id "<feature_id>" --requirement R<n> --source "<source>" --reason "<why>"`. Entries for older commits are superseded automatically.
    - Observed checks: `./.agents/bootstrap.sh workflow-run-checks --feature-id "<feature_id>"`.
    - Independent review, using only what the reviewer stated: `./.agents/bootstrap.sh workflow-review --feature-id "<feature_id>" --reviewer "<human>" --role "<role>" --decision approved --evidence-ref "<reference>"`.
+   - Without a team policy, the review is still not the implementer's: give
+     `./.agents/bootstrap.sh review-brief --feature-id "<feature_id>" --workdir "<copy>"` to a
+     sub-agent that did not build the feature, working in a copy (`./.agents/bootstrap.sh review-copy`),
+     and resolve what it finds. Add the lenses the change calls for with `--lens`
+     (`review-brief --lenses` lists them and when each applies; a project adds its own in `.agents/reviews/`).
 7. Run `./check.sh --quiet`. It must pass with no errors; on failure it prints only the failing sections.
 8. Run `./.agents/bootstrap.sh workflow-run-hook --feature-id "<feature_id>" --event on_review_complete`.
 9. On success, run `./.agents/bootstrap.sh workflow-transition --feature-id "<feature_id>" --target done`. It enforces the closing gate, updates `feature_list.json`, and runs the `on_feature_done` hooks. Then append a summary entry to `progress/progress.md` (format: `{date} | {type} | {title} | {files} | {next}`).

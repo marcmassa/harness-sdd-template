@@ -3,7 +3,7 @@
 A local-first, CLI-agnostic framework for human/AI collaboration. A canonical
 manifest generates native adapters; specifications and session records provide
 persistent project context. Human review remains necessary. Supported adapter
-entry points: opencode, gemini-cli, claude-code, cursor, and codex.
+entry points: opencode, gemini-cli, claude-code, cursor, codex, and antigravity.
 
 ## Quickstart — 3 steps
 

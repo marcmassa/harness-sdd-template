@@ -130,6 +130,7 @@ owned = {
     "claude-code": ["CLAUDE.md", ".claude"],
     "cursor": [".cursor/rules/harness-sdd.mdc", ".cursor/commands", ".cursor/hooks.json"],
     "codex": [".codex/prompts"],
+    "antigravity": [".agents/hooks.json"],
 }
 out = {}
 for name, paths in owned.items():
@@ -204,6 +205,7 @@ owned = {
     "cursor": [".cursor/rules/harness-sdd.mdc", ".cursor/hooks.json"]
               + [os.path.relpath(p, root) for p in glob.glob(os.path.join(root, ".cursor", "commands", "harness-*.md"))],
     "codex": [os.path.relpath(p, root) for p in glob.glob(os.path.join(root, ".codex", "prompts", "harness-*.md"))],
+    "antigravity": [".agents/hooks.json"],
 }
 for cli in owned:
     if cli in keep:

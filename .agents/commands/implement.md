@@ -9,16 +9,22 @@ Execute `tasks.md` for the feature in `in_progress`.
 3. Read `specs/<feature-name>/{requirements.md, design.md, tasks.md}`.
 4. Run `./.agents/bootstrap.sh workflow-run-hook --feature-id "<feature_id>" --event on_implementation_start`. If a required hook fails, stop: it is recorded and needs `workflow-recover`.
 5. Load any project-relevant skills (e.g. `terraform-structure` for Terraform).
+6. A spec with several phases is cheaper built one phase per sub-agent: give each the output of
+   `./.agents/bootstrap.sh phase-brief --feature-id "<feature_id>"` as its whole brief (it carries the
+   phase's tasks and the requirements they cite), keep only its report, and go on to the next phase.
+   A long session re-reads its whole context on every turn; a fresh worker does not.
 6. Walk `T1`, `T2`, ... in order. For each:
    - Read the referenced R<n> in `requirements.md`.
    - Follow the approach in `design.md`.
    - Write the code/configuration.
-   - Mark the task `[x]`.
+   - Mark the task `[x]`. After a batch of edits run `./.agents/bootstrap.sh on-edit --changed` unless your
+     CLI does it for you (Claude Code does): it runs the `edit` checks for what changed and the `phase`
+     checks when a phase is complete. It reports and never blocks; clear what it reports before the next phase.
    - Optionally commit (small, focused commits).
 7. After each implementation task, write at least one test that verifies the referenced R<n>.
 8. Document the `R<n> ↔ test` map in `progress/impl_<feature>.md`.
 9. When all `T<n>` are done, run `./.agents/bootstrap.sh workflow-run-hook --feature-id "<feature_id>" --event on_implementation_complete`.
-10. Run `./check.sh --quiet`. It must pass; on failure it prints only the failing sections.
+10. Do not run `./check.sh` here: it validates the whole project and belongs to `/done`. The tests of what you changed must pass.
 11. Hand off to the reviewer (do not mark `done` yourself).
 
 ## Guardrails

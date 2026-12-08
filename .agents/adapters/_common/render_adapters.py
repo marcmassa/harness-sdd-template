@@ -198,10 +198,25 @@ def render_codex(
     return True
 
 
+def render_antigravity(
+    root: Path,
+    manifest: dict[str, Any],
+    ctx: dict[str, Any],
+    check: bool,
+) -> bool:
+    template = root / ".agents" / "adapters" / "antigravity" / "hooks.json.tmpl"
+    if not template.exists():
+        print(f"  WARN: {template} not found, skipping antigravity hooks")
+        return True
+    print("  antigravity: AGENTS.md and .agents/skills are read natively; rendering .agents/hooks.json")
+    return write_file(root / ".agents" / "hooks.json", render_template_str(template.read_text(), ctx), check, None)
+
+
 RENDERERS = {
     "opencode": render_opencode,
     "gemini-cli": render_gemini,
     "claude-code": render_claude,
     "cursor": render_cursor,
     "codex": render_codex,
+    "antigravity": render_antigravity,
 }

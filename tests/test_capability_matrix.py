@@ -123,10 +123,20 @@ class AdapterClaimTests(RenderedProject):
         self.assertFalse((self.root / '.codex').exists())
         self.assertNotIn('AGENTS.md', self.generated)
 
+    def test_antigravity_renders_only_the_edit_hook(self):
+        self.assertEqual(self.data['adapters']['antigravity']['generates'], ['.agents/hooks.json'])
+        template = json.loads((ROOT / '.agents/adapters/antigravity/hooks.json.tmpl').read_text())
+        self.assertEqual(list(template), ['PostToolUse'])
+        entry = template['PostToolUse'][0]
+        self.assertEqual(entry['matcher'], 'write_file|edit_file|run_command')
+        self.assertIn('on-edit --hook-input --reply-json', entry['hooks'][0]['command'])
+
     def test_no_adapter_registers_a_native_lifecycle_hook(self):
         for name, adapter in self.data['adapters'].items():
             self.assertEqual(adapter['lifecycle_hooks']['level'], 'instruction-only', name)
-        self.assertNotIn('hooks', json.loads(self.text('.claude/settings.json')))
+        hooks = json.loads(self.text('.claude/settings.json'))['hooks']
+        self.assertEqual(list(hooks), ['PostToolUse'], 'only the advisory edit checks are native')
+        self.assertIn('on-edit --hook-input', hooks['PostToolUse'][0]['hooks'][0]['command'])
         self.assertIn('workflow-transition', (ROOT / '.agents/commands/done.md').read_text())
 
 

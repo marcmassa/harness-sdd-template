@@ -34,6 +34,12 @@
 #   ./.agents/bootstrap.sh release-readiness <version> [--write]  # Offline readiness report; never publishes
 #   ./.agents/bootstrap.sh brief                 # Compact session brief (use instead of reading state files)
 #   ./.agents/bootstrap.sh archive-log <file>    # Move an oversized progress log to progress/archive/
+#   ./.agents/bootstrap.sh on-edit [--file F | --changed | --hook-input]   # Checks for what was just edited (advisory)
+#   ./.agents/bootstrap.sh phase-checks          # Checks declared for the end of a phase
+#   ./.agents/bootstrap.sh suggest-checks        # Staged checks to declare for the stack found here
+#   ./.agents/bootstrap.sh phase-brief [--feature-id ID] [--phase N]   # One phase, self-contained, for a sub-agent
+#   ./.agents/bootstrap.sh review-brief [--feature-id ID] [--workdir DIR] [--lens a,b | --lenses]   # Order for an independent review
+#   ./.agents/bootstrap.sh review-copy [--to DIR]   # Copy of the project's own files for the reviewer to break
 #   ./.agents/bootstrap.sh detect --clis         # Observe CLI evidence (generated adapters, host hints)
 #   ./.agents/bootstrap.sh clean [cli...] | --all # Delete generated adapters of CLIs not in target_clis
 #
@@ -80,7 +86,7 @@ source "$BOOTSTRAP_LIB/bootstrap-render.sh"
 
 # An unknown manifest or inventory format is refused before any command can change files.
 case "${1:-help}" in
-    --help|-h|help|version|brief) ;;
+    --help|-h|help|version|brief|phase-brief|review-brief|review-copy|on-edit|phase-checks|suggest-checks) ;;
     *) python3 "$BOOTSTRAP_LIB/inventory.py" --root "$ROOT_DIR" --check || exit 1 ;;
 esac
 
@@ -173,6 +179,18 @@ case "${1:-help}" in
         ;;
     brief)
         python3 "$BOOTSTRAP_LIB/session_brief.py" --root "$ROOT_DIR"
+        exit $?
+        ;;
+    on-edit|phase-checks|suggest-checks)
+        case "$1" in on-edit) action=on-edit ;; phase-checks) action=phase ;; *) action=suggest ;; esac
+        shift
+        python3 "$BOOTSTRAP_LIB/continuous.py" "$action" --root "$ROOT_DIR" "$@"
+        exit $?
+        ;;
+    phase-brief|review-brief|review-copy)
+        kind="${1%-brief}"; kind="${kind#review-}"; [ "$1" = review-brief ] && kind=review
+        shift
+        python3 "$BOOTSTRAP_LIB/work_brief.py" "$kind" --root "$ROOT_DIR" "$@"
         exit $?
         ;;
     archive-log)

@@ -55,6 +55,8 @@ charts/**/charts/*.tgz
 /GEMINI.md
 /.gemini/
 /.claude/
+/.agents/hooks.json
+/.harness/
 /agy.config*
 
 # --- Local progress ---

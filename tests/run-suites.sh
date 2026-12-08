@@ -4,7 +4,7 @@
 set -uo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
-SUITES="test_cli_adapter_parity test_agent_template_placeholders test_steering test_hooks test_soul_md test_portable_template test_target_clis test_plugin_adapters test_token_limit test_m1 test_team_policy test_m3 test_session_brief test_hook_runner test_inventory test_update test_capability_matrix test_docs_contract test_m5_e2e test_m4 test_release test_init_apply"
+SUITES="test_cli_adapter_parity test_agent_template_placeholders test_steering test_hooks test_soul_md test_portable_template test_target_clis test_plugin_adapters test_token_limit test_m1 test_team_policy test_m3 test_session_brief test_work_brief test_staged_checks test_hook_runner test_inventory test_update test_capability_matrix test_docs_contract test_m5_e2e test_m4 test_release test_init_apply"
 # These render adapters into the repository root, so they share one lane.
 ROOT_SUITES=" test_cli_adapter_parity test_steering test_hooks test_portable_template test_target_clis test_plugin_adapters "
 

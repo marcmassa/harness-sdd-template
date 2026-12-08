@@ -26,7 +26,7 @@
       "roles": {"level": "native-config", "detail": "One `.claude/agents/<name>.md` per sub-agent, with the role card embedded."},
       "commands": {"level": "native-config", "detail": "One `.claude/commands/<name>.md` per command, with the workflow embedded."},
       "edit_permissions": {"level": "instruction-only", "detail": "The permission map is printed in each agent file. `.claude/settings.json` only pre-allows reading framework files; its `deny` list is empty."},
-      "lifecycle_hooks": {"level": "instruction-only", "detail": "Command bodies call `workflow-transition` and `workflow-run-hook`; no native hook is registered."},
+      "lifecycle_hooks": {"level": "instruction-only", "detail": "Command bodies call `workflow-transition` and `workflow-run-hook`. One native `PostToolUse` hook in `.claude/settings.json` runs `on-edit` after edits and shell commands; it reports and never blocks. SDD transitions have no native hook."},
       "skills": {"level": "manual-setup", "detail": "The CLI discovers skills under `.claude/skills/`; link `.agents/skills` there once."},
       "unsupported": ["Blocking edits to `specs/**` or generated adapters", "Per-sub-agent file permissions"],
       "evidence": ["tests/test_capability_matrix.py::AdapterClaimTests::test_claude_code_permissions_are_instruction_only", "tests/test_cli_adapter_parity.sh"]
@@ -63,6 +63,17 @@
       "skills": {"level": "native-config", "detail": "The CLI scans `.agents/skills` from the working directory up to the repository root."},
       "unsupported": ["Slash commands", "File permissions", "Any generated file"],
       "evidence": ["tests/test_capability_matrix.py::AdapterClaimTests::test_codex_generates_nothing", "tests/test_plugin_adapters.sh"]
+    },
+    "antigravity": {
+      "generates": [".agents/hooks.json"],
+      "instructions": {"level": "native-config", "detail": "The IDE loads the root `AGENTS.md` as an always-on rule; it is versioned source and never generated."},
+      "roles": {"level": "instruction-only", "detail": "Described in `AGENTS.md` and the role cards."},
+      "commands": {"level": "none", "detail": "No workflow file is emitted: the workspace path could not be confirmed and workflows are giving way to skills. Ask the agent to follow `.agents/commands/<name>.md`."},
+      "edit_permissions": {"level": "none", "detail": "No project file-permission map."},
+      "lifecycle_hooks": {"level": "instruction-only", "detail": "Workflow bodies call the workflow commands. One `PostToolUse` hook in `.agents/hooks.json` runs `on-edit` after edits and shell commands; it reports and never blocks."},
+      "skills": {"level": "native-config", "detail": "The IDE discovers `.agents/skills/<name>/SKILL.md`."},
+      "unsupported": ["Slash commands", "File permissions", "Verification against a running IDE"],
+      "evidence": ["tests/test_capability_matrix.py::AdapterClaimTests::test_antigravity_renders_only_the_edit_hook"]
     }
   },
   "cli_independent_controls": [

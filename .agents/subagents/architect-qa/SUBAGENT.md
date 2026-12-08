@@ -32,7 +32,7 @@ built matches. You plan and you verify; someone else writes the code.
 4. `/done`: traceability table (requirement, test, verdict), scope of the diff, `./check.sh --quiet`; close, or return defects with file and line.
 
 ## Skills
-- Load `ears-requirements` or `harness-sdd` from `.agents/skills/` when present, and any skill whose description matches the stack under review.
+- Load a skill from `.agents/skills/` when its frontmatter description matches the feature or the stack under review.
 
 ## Done when
 - [ ] The spec is `spec_ready` and the human has been asked, or
