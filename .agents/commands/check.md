@@ -1,6 +1,6 @@
 # /check
 
-Run `./check.sh` and report the result.
+Run `./check.sh` and report the result. It validates the whole project, so it is used at delivery (`/done`) or when the human asks, not while building.
 
 ## Steps
 

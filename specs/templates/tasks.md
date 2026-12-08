@@ -18,6 +18,7 @@
 ## Closure
 
 - [ ] **T8** — Document traceability `R<n> ↔ test` in `progress/impl_<feature>.md`
-- [ ] **T9** — Run `./check.sh` and verify all tests pass
-- [ ] **T10** — Update `feature_list.json`: set `status` to `"done"`
-- [ ] **T11** — Log summary in `progress/progress.md`
+- [ ] **T9** — Hand over to the independent review (`./.agents/bootstrap.sh review-brief`) and resolve its findings
+
+> Delivery is not a task: `/done` runs `./check.sh`, changes the status through
+> `workflow-transition` and logs the summary. Never edit `status` by hand.

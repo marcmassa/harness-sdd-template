@@ -38,6 +38,7 @@ CLI_SIGNS = {
     "gemini-cli": ("GEMINI.md", "GEMINI_CLI"),
     "claude-code": (".claude/settings.json", "CLAUDECODE"),
     "cursor": (".cursor/rules/harness-sdd.mdc", "CURSOR_TRACE_ID"),
+    "antigravity": (".agents/hooks.json", "ANTIGRAVITY_AGENT"),
 }
 STACK_GLOBS = {"python": "**/*.py", "typescript": "**/*.ts,**/*.tsx", "go": "**/*.go",
                "terraform": "**/*.tf"}

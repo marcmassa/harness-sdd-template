@@ -13,7 +13,7 @@ If your CLI's adapter exists, skip to §1.
 | gemini-cli | `GEMINI.md`, `.gemini/commands/` |
 | claude-code | `.claude/` (this file is the entry; no `CLAUDE.md`) |
 | cursor | `.cursor/rules/harness-sdd.mdc`, `.cursor/commands/harness-*.md` |
-| codex | `AGENTS.md` (native entry, nothing generated) |
+| codex, antigravity | `AGENTS.md` (native entry); antigravity also `.agents/hooks.json` |
 
 If it is missing and `brief` reports `init: FRESH`, go to §0.5: `/init` renders
 it. Otherwise run `./.agents/bootstrap.sh <your-cli>` and tell the user to
@@ -27,12 +27,11 @@ complete only when `./.agents/bootstrap.sh init --validate` and `./check.sh` exi
 Later additions use `add-agent`, `add-steering`, `add-hook`; details are in
 `docs/framework-workflow.md` ("Template Installation Lifecycle").
 
-## §1 — Session start (mandatory, two commands)
+## §1 — Session start (mandatory, one command)
 
-1. `./check.sh --quiet` — prints warnings and the result; on failure, only the
-   failing sections. If it fails, stop and fix the environment first.
-2. `./.agents/bootstrap.sh brief` — active feature, its next task, features
-   awaiting approval, `progress/current.md`, and context-budget warnings.
+`./.agents/bootstrap.sh brief` — active feature, its next task, features
+awaiting approval, `progress/current.md`, and context-budget warnings.
+`./check.sh` validates the whole project: it runs at delivery (`/done`), not here.
 
 Do **not** read `feature_list.json`, `progress/progress.md`,
 `progress/history.md`, or `progress/handoff.md` in full: they grow with the
@@ -46,7 +45,7 @@ what the task requires (§2).
 | `specs/<feature>/{requirements,design,tasks}.md` | Working on that feature |
 | `DESIGN.md` | Writing or reviewing a design, or changing architecture |
 | `docs/sdd.md`, `specs/README.md`, `specs/templates/` | Writing a spec (`/spec`) |
-| `.agents/commands/<name>.md` | The user invokes that slash command |
+| `.agents/commands/<name>.md` | The user invokes that slash command (`/implement` and `/done` hand phases and reviews to sub-agents with `phase-brief` and `review-brief`) |
 | `.agents/subagents/<role>/SUBAGENT.md`, `SOUL.md` | Acting in that role |
 | `.agents/skills/<name>/SKILL.md` | The task matches the skill's frontmatter description |
 | `steering/`, `hooks/` | Changing agent directives or lifecycle automation |
@@ -64,7 +63,7 @@ what the task requires (§2).
   Stop at `spec_ready` and wait. Never approve on your own initiative.
 - Never edit an approved spec; only `[x]` markers in `tasks.md` change.
 - Every `R<n>` ends with at least one test.
-- No feature is `done` unless `./check.sh` exits 0.
+- `./check.sh` runs once per feature, at delivery; no feature is `done` unless it exits 0.
 - Change feature status only through `./.agents/bootstrap.sh workflow-transition`.
   Do not edit `status` in `feature_list.json` by hand to pass a gate.
 - Never edit generated adapters (`opencode.json`, `GEMINI.md`,
@@ -83,7 +82,7 @@ body when the command is invoked, not before. `/status` shows the brief.
 
 ## §5 — Session closing
 
-1. `./check.sh --quiet` passes.
+1. The tests of what you changed pass (`./check.sh` is for delivery).
 2. Rewrite `progress/current.md` with the live state only: active task, what
    is done, blockers, next step. Keep it under 3 KB; replace, do not append.
 3. When a task or feature finishes, append a summary of at most five lines to

@@ -50,6 +50,7 @@ import sys
 from render_adapters import (  # noqa: F401
     RENDERERS,
     render_claude,
+    render_antigravity,
     render_codex,
     render_cursor,
     render_gemini,
@@ -101,7 +102,7 @@ from render_scaffold import (  # noqa: F401
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cli", help="CLI to render (e.g. opencode, gemini-cli, claude-code, cursor, codex)")
+    parser.add_argument("--cli", help="CLI to render (e.g. opencode, gemini-cli, claude-code, cursor, codex, antigravity)")
     parser.add_argument("--root", required=True, help="Project root directory")
     parser.add_argument("--check", action="store_true", help="Diff mode, no writes")
     parser.add_argument("--detect-stack", action="store_true", help="Print detected stack labels as JSON")

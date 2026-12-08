@@ -42,16 +42,20 @@ installing the template, when `./.agents/bootstrap.sh brief` shows
    sub-agent scaffolds, renders the adapters, and runs the completion gate.
    It only runs on a fresh manifest and changes nothing if the plan is invalid.
 
-4. Run `./check.sh --quiet`. `/init` is done only when step 3 printed
+4. Run `./.agents/bootstrap.sh suggest-checks`. Adapt what it prints to the project's real
+   commands and add it to `quality_checks[]` in `.agents/agentic.json`: fast lint on `edit`, unit
+   tests on `phase`, everything slow on `delivery`, each with the `paths` it depends on
+   (`docs/quality-checks.md`). Ask the user when the project's test or lint command is unclear.
+5. Run `./check.sh --quiet`. `/init` is done only when step 3 printed
    `init: COMPLETE` and this passes. Never report success otherwise.
 
-5. Only if step 3 printed a "placeholders to replace" line (it prints none
+6. Only if step 3 printed a "placeholders to replace" line (it prints none
    when nothing needs filling), fill those files with real
    content now (role card: mission, tasks, rules; `SOUL.md`: Identity,
    Decision Principles, Boundaries, Tone & Style), then run
    `./.agents/bootstrap.sh --all --yes`.
 
-6. Report in a few lines: the CLIs, the sub-agents, and both results. Next
+7. Report in a few lines: the CLIs, the sub-agents, and both results. Next
    step for the human: `/spec` on a pending feature.
 
 ## Optional tailoring

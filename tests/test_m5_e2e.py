@@ -18,7 +18,7 @@ import inventory  # noqa: E402
 # The last release published before inventories existed (FEAT-008, 2026-10).
 LEGACY_RELEASE = 'e286f4b800165d0cc29b43907ac3ce428273e417'
 NATIVE_BINARIES = {'opencode': 'opencode', 'gemini-cli': 'gemini', 'claude-code': 'claude',
-                   'cursor': 'cursor-agent', 'codex': 'codex'}
+                   'cursor': 'cursor-agent', 'codex': 'codex', 'antigravity': 'agy'}
 ROLE = {'name': 'fixture-engineer', 'mode': 'primary', 'default': True,
         'description': 'Maintains the fixture application and its verification.',
         'role_file': '.agents/subagents/fixture-engineer/SUBAGENT.md',

@@ -33,6 +33,7 @@ PY_ONLY=false
 TS_ONLY=false
 GO_ONLY=false
 SPEC_ONLY=false
+FRESH=""
 USE_COLOR=true
 QUIET=false
 EXIT_CODE=0
@@ -44,6 +45,7 @@ for arg in "$@"; do
 		--ts-only)   TS_ONLY=true ;;
 		--go-only)   GO_ONLY=true ;;
 		--spec-only) SPEC_ONLY=true ;;
+		--fresh) FRESH=--fresh ;;
 		--no-color)  USE_COLOR=false ;;
 		--quiet)     QUIET=true ;;
 	esac
@@ -115,7 +117,7 @@ $PY_ONLY && quality_mode=py
 $TS_ONLY && quality_mode=ts
 $GO_ONLY && quality_mode=go
 $SPEC_ONLY && quality_mode=spec
-python3 "$ROOT_DIR/.agents/lib/quality.py" --root "$ROOT_DIR" --mode "$quality_mode"
+python3 "$ROOT_DIR/.agents/lib/quality.py" --root "$ROOT_DIR" --mode "$quality_mode" $FRESH
 if [ $? -ne 0 ]; then
     fail "Mandatory project checks failed"
 fi
@@ -158,6 +160,7 @@ owned = {
     "claude-code": ["CLAUDE.md", ".claude"],
     "cursor": [".cursor/rules/harness-sdd.mdc", ".cursor/commands", ".cursor/hooks.json"],
     "codex": [".codex/prompts"],
+    "antigravity": [".agents/hooks.json"],
 }
 declared = set(tc)
 stray = [(cli, p) for cli, paths in owned.items() if cli not in declared for p in paths if os.path.exists(p)]
@@ -413,7 +416,8 @@ known_events = {
     "on_spec_created", "on_spec_approved",
     "on_implementation_start", "on_implementation_complete",
     "on_review_start", "on_review_complete",
-    "on_feature_done", "on_check_pass"
+    "on_feature_done", "on_check_pass",
+    "on_code_edit", "on_phase_complete"
 }
 errors = []
 warnings = []
@@ -457,7 +461,7 @@ fi
 section "Steering Validation"
 if [ -f ".agents/agentic.json" ]; then
     python3 /dev/stdin <<'PYEOF'
-import json, os, sys
+import json, os, re, sys
 with open('.agents/agentic.json') as f:
     m = json.load(f)
 steering = m.get('steering', [])
@@ -473,6 +477,8 @@ for s in steering:
             content = sf.read()
         if "<!-- TODO" in content:
             errors.append(f"steering '{name}': file '{fpath}' still contains '<!-- TODO'")
+        if re.search(r'^\s*(?:\d+\.|-)\s*\{[^{}]+\}\s*$', content, re.M):
+            errors.append(f"steering '{name}': file '{fpath}' still has an unfilled {{placeholder}} line")
         if not content.startswith('---'):
             warnings.append(f"steering '{name}': missing YAML frontmatter (---)")
         else:

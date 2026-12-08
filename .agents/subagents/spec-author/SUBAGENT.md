@@ -34,7 +34,7 @@ which steps.
 4. Transition to `spec_ready` and tell the human what to review.
 
 ## Skills
-- Load `ears-requirements` or `harness-sdd` from `.agents/skills/` when present.
+- Load a skill from `.agents/skills/` when its frontmatter description matches the feature.
 
 ## Done when
 - [ ] The three spec files exist and every `R<n>` maps to a task.

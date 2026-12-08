@@ -147,6 +147,7 @@ check_drift() {
                     [ -e "$ROOT_DIR/.cursor/rules/harness-sdd.mdc" ] \
                         || [ -n "$(ls "$ROOT_DIR"/.cursor/commands/harness-*.md 2>/dev/null)" ] \
                         || [ -e "$ROOT_DIR/.cursor/hooks.json" ] || continue ;;
+                antigravity)  [ -e "$ROOT_DIR/.agents/hooks.json" ] || continue ;;
                 codex)        [ -n "$(ls "$ROOT_DIR"/.codex/prompts/harness-*.md 2>/dev/null)" ] || continue ;;
             esac
             if ! python3 "$RENDERER" --cli "$name" --root "$ROOT_DIR" --check; then
